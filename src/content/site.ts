@@ -21,8 +21,8 @@ export const SITE = {
   whatsappHref:
     "https://wa.me/918320294127?text=" +
     encodeURIComponent("Hello Rana Transport & Logistics, I would like to discuss a transport requirement."),
-  email: "contact@ranatransports.in",
-  emailHref: "mailto:contact@ranatransports.in",
+  email: "inquiries@ranatransports.site",
+  emailHref: "mailto:inquiries@ranatransports.site",
   hq: "Salun Bazaar, Rana Chowk, Nadiad, Gujarat, India",
 } as const;
 

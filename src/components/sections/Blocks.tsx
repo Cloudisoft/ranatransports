@@ -134,7 +134,7 @@ export function Testimonials() {
               with your written consent.
             </p>
             <a
-              href="mailto:contact@ranatransports.in?subject=Customer%20feedback%20for%20Rana%20Transport%20%26%20Logistics"
+              href="mailto:inquiries@ranatransports.site?subject=Customer%20feedback%20for%20Rana%20Transport%20%26%20Logistics"
               className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-sky hover:text-white"
             >
               Share your experience <Icon name="arrow" className="size-4" />

@@ -34,7 +34,7 @@ Requires Node.js 20+.
 `POST /api/enquiry` validates every submission server-side (zod), then:
 
 1. **Stores** it in PostgreSQL (`DATABASE_URL`) — create the table once with `npm run db:init`.
-2. **Emails** it to `ENQUIRY_TO` (default `contact@ranatransports.in`) via SMTP (`SMTP_*`, `ENQUIRY_FROM`).
+2. **Emails** it to `ENQUIRY_TO` (default `inquiries@ranatransports.site`) via the Resend API (`RESEND_API_KEY`, needed on Railway Hobby, which blocks SMTP) or SMTP (`SMTP_*`), from `ENQUIRY_FROM`.
 3. Optionally **forwards** it as JSON to `CRM_WEBHOOK_URL` (CRM-ready).
 
 Success is shown to the visitor **only** if the enquiry was stored or emailed. If neither is configured the API
@@ -124,7 +124,7 @@ These items are flagged in the content files and must be confirmed by the compan
 - [ ] GPS tracking statement matches real capability.
 - [ ] Approved photograph of Tej Rana.
 - [ ] Real, consented testimonials (none are published by default).
-- [ ] `DATABASE_URL` and/or SMTP configured, and a test enquiry received at contact@ranatransports.in.
+- [ ] `DATABASE_URL` and/or SMTP configured, and a test enquiry received at inquiries@ranatransports.site.
 
 ## Accessibility & performance
 

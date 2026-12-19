@@ -3,8 +3,40 @@ import nodemailer from "nodemailer";
 import type { Enquiry } from "./enquiry-schema";
 import { SITE } from "@/content/site";
 
-export const mailConfigured = () =>
+const resendConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.ENQUIRY_FROM);
+const smtpConfigured = () =>
   Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && process.env.ENQUIRY_FROM);
+
+export const mailConfigured = () => resendConfigured() || smtpConfigured();
+
+type Mail = { from: string; to: string; replyTo?: string; subject: string; text: string; html: string };
+
+// Resend sends over HTTPS, so it works on hosts that block outbound SMTP (e.g. Railway Hobby).
+async function sendViaResend(m: Mail) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      from: m.from,
+      to: [m.to],
+      reply_to: m.replyTo,
+      subject: m.subject,
+      text: m.text,
+      html: m.html,
+    }),
+  });
+  if (!res.ok) throw new Error(`Resend responded ${res.status}: ${await res.text().catch(() => "")}`);
+}
+
+async function sendViaSmtp(m: Mail) {
+  const transport = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT ?? 587),
+    secure: Number(process.env.SMTP_PORT) === 465,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+  });
+  await transport.sendMail(m);
+}
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -29,12 +61,6 @@ export function enquiryRows(e: Enquiry): [string, string][] {
 }
 
 export async function sendEnquiryEmail(e: Enquiry, reference: string) {
-  const transport = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT ?? 587),
-    secure: Number(process.env.SMTP_PORT) === 465,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-  });
   const rows = enquiryRows(e);
   const html = `
   <div style="font-family:Arial,sans-serif;color:#0b1220">
@@ -45,12 +71,13 @@ export async function sendEnquiryEmail(e: Enquiry, reference: string) {
     </table>
   </div>`;
   const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
-  await transport.sendMail({
-    from: process.env.ENQUIRY_FROM,
+  const mail: Mail = {
+    from: process.env.ENQUIRY_FROM!,
     to: process.env.ENQUIRY_TO ?? SITE.email,
     replyTo: e.email,
     subject: `Transport enquiry ${reference}: ${e.loadingLocation} → ${e.unloadingLocation} (${e.weight} ${e.weightUnit})`,
     text: `New transport enquiry ${reference}\n\n${text}`,
     html,
-  });
+  };
+  await (resendConfigured() ? sendViaResend(mail) : sendViaSmtp(mail));
 }

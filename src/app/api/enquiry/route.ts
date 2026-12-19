@@ -81,7 +81,7 @@ export async function POST(req: Request) {
       {
         ok: false,
         error:
-          "Online enquiries are temporarily unavailable. Please call or WhatsApp +91 8320294127, or email contact@ranatransports.in.",
+          "Online enquiries are temporarily unavailable. Please call or WhatsApp +91 8320294127, or email inquiries@ranatransports.site.",
       },
       { status: 503 },
     );
