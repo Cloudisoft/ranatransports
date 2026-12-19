@@ -11,7 +11,7 @@ export const SITE = {
   promise: "Moving Generations. Connecting Businesses.",
   description:
     "Rana Transport & Logistics is a three-generation family transportation business from Nadiad, Gujarat, offering road freight, heavy commercial vehicle and dumper transport enquiries for businesses across India.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://ranatransports.site",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.ranatransports.site",
   /** Approximate founding window confirmed by the family. Keep the range until a single year is approved. */
   inception: { from: 1998, to: 2001, label: "1998–2001" },
   heritageYears: "25",
